@@ -146,3 +146,25 @@
 - RLS 정책 4개 생성 확인.
 - 실제 DB 권한 및 A/B 교차 접근 시험은 별도 확인 필요.
 - 심판 최종 판정 미확인.
+
+## 5단계: 자료 요청을 서버 한곳으로 모읍니다
+
+### 구현 내용
+- 메모 CRUD는 Vercel 서버 API를 통해 처리.
+- PUBLIC, anon, authenticated의 notes 직접 접근 권한 회수.
+- 기존 RLS 및 서버 소유자 검사 유지.
+- originalApiUrl 등록.
+- 로그인 및 로그아웃을 서버 인증 API로 이전.
+- 브라우저 코드의 Supabase 공개 키 제거.
+- 기존 allowedRoutes 및 nosniff 보안 헤더 유지.
+
+### 실행 방법
+- npm ci
+- npm run build -- --local
+- npm run bundle
+
+### 검증 상태
+- 공개 파일 키 검색 및 문법 검사 완료.
+- DB SELECT, INSERT, UPDATE 직접 권한 회수 확인.
+- DELETE 권한 및 배포 후 로그인과 CRUD 확인 필요.
+- 심판 최종 판정 미확인.

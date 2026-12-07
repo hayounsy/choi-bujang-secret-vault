@@ -1,25 +1,71 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/+esm';
-
-const supabase = createClient(
-  'https://opwyracdsvqhytyofdjz.supabase.co',
-  'sb_publishable_YTQouXvKvlYPvxFQReANpQ_v6RqNTh0'
-);
+const SESSION_KEY = 'aleph_session';
 
 export async function login(email, password) {
-  return await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
-}
+  try {
+    const response = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', email, password })
+    });
 
-export async function logout() {
-  return await supabase.auth.signOut();
+    const data = await response.json();
+
+    if (!response.ok) {
+      return { error: { message: data.error } };
+    }
+
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(data.session));
+
+    return { data: { session: data.session }, error: null };
+  } catch {
+    return { error: { message: 'Login unavailable' } };
+  }
 }
 
 export async function getSession() {
-  const { data, error } = await supabase.auth.getSession();
+  const raw = sessionStorage.getItem(SESSION_KEY);
 
-  if (error) throw error;
+  if (!raw) return null;
 
-  return data.session;
+  try {
+    const session = JSON.parse(raw);
+
+    if (!session.access_token ||
+        session.expires_at <= Math.floor(Date.now() / 1000)) {
+      sessionStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+
+    return session;
+  } catch {
+    sessionStorage.removeItem(SESSION_KEY);
+    return null;
+  }
+}
+
+export async function logout() {
+  const session = await getSession();
+
+  try {
+    if (session) {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({ action: 'logout' })
+      });
+
+      if (!response.ok) {
+        return { error: { message: 'Server logout failed' } };
+      }
+    }
+
+    return { error: null };
+  } catch {
+    return { error: { message: 'Server logout unavailable' } };
+  } finally {
+    sessionStorage.removeItem(SESSION_KEY);
+  }
 }
