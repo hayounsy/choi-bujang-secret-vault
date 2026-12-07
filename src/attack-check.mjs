@@ -1,5 +1,5 @@
 export async function runAttackChecks(config) {
-  if (config.step !== 2) {
+  if (config.step !== 3) {
     throw new Error('Invalid step for security checks');
   }
 
@@ -26,37 +26,61 @@ export async function runAttackChecks(config) {
     }
   }
 
-  const options = {
-    redirect: 'error',
-    signal: AbortSignal.timeout(10000)
-  };
+  async function request(path, options = {}) {
+    return fetch(new URL(path, app), {
+      ...options,
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000)
+    });
+  }
+
+  async function denied(response) {
+    const type = response.headers.get('content-type') || '';
+
+    if (![401, 403].includes(response.status)) {
+      return `FAIL: HTTP ${response.status}`;
+    }
+
+    if (!type.includes('application/json')) {
+      return 'FAIL: JSON response missing';
+    }
+
+    const data = await response.json();
+
+    return typeof data.error === 'string' && !data.notes
+      ? `PASS: HTTP ${response.status}, JSON error`
+      : 'FAIL: unexpected response';
+  }
 
   await check(
-    'public_static_notes',
-    'HTTP 404 or zero public notes',
-    async () => {
-      const response = await fetch(new URL('/data.json', app), options);
+    'anonymous_note_read',
+    'Reject unauthenticated GET',
+    async () => denied(await request('/api/notes'))
+  );
 
-      if (response.status === 404) {
-        return 'PASS: HTTP 404';
-      }
+  await check(
+    'anonymous_note_create',
+    'Reject unauthenticated POST',
+    async () => denied(await request('/api/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    }))
+  );
 
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data.notes) && data.notes.length === 0) {
-          return 'PASS: zero public notes';
-        }
-      }
-
-      return `FAIL: unexpected HTTP ${response.status}`;
-    }
+  await check(
+    'invalid_token',
+    'Reject invalid authorization token',
+    async () => denied(await request('/api/notes', {
+      headers: { Authorization: 'Bearer invalid-token' }
+    }))
   );
 
   await check(
     'deployment_identity',
-    'Deployment identity available with step 2',
+    'Deployment identity available with step 3',
     async () => {
-      const response = await fetch(new URL('/aleph.json', app), options);
+      const response = await request('/aleph.json');
 
       if (!response.ok) {
         return `FAIL: HTTP ${response.status}`;
@@ -64,8 +88,8 @@ export async function runAttackChecks(config) {
 
       const data = await response.json();
 
-      return data.step === config.step
-        ? 'PASS: deployment identity step 2'
+      return data.step === 3
+        ? 'PASS: deployment identity step 3'
         : 'FAIL: deployment step mismatch';
     }
   );
@@ -74,30 +98,34 @@ export async function runAttackChecks(config) {
     'security_header',
     'X-Content-Type-Options: nosniff',
     async () => {
-      const response = await fetch(app, options);
+      const response = await request('/');
 
       return response.ok &&
         response.headers.get('x-content-type-options') === 'nosniff'
         ? 'PASS: nosniff header present'
-        : 'FAIL: header missing or page unavailable';
+        : 'FAIL: security header missing';
     }
   );
 
   await check(
-    'anonymous_api_read',
-    'Four fictional notes remain accessible until step 3',
+    'public_static_notes',
+    'No public static notes',
     async () => {
-      const response = await fetch(new URL('/api/notes', app), options);
+      const response = await request('/data.json');
 
-      if (!response.ok) {
-        return `HTTP ${response.status}: API unavailable`;
+      if (response.status === 404) {
+        return 'PASS: HTTP 404';
       }
 
-      const data = await response.json();
+      if (response.ok) {
+        const data = await response.json();
 
-      return Array.isArray(data.notes) && data.notes.length === 4
-        ? 'KNOWN WEAKNESS: anonymous API returns four fictional notes'
-        : 'FAIL: unexpected note count';
+        if (Array.isArray(data.notes) && data.notes.length === 0) {
+          return 'PASS: zero public notes';
+        }
+      }
+
+      return `FAIL: HTTP ${response.status}`;
     }
   );
 
