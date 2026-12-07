@@ -54,6 +54,7 @@ export default async function handler(req, res) {
           .from('notes')
           .select('id, title, content')
           .eq('id', id)
+          .eq('owner_id', identity.userId)
           .maybeSingle();
 
         if (error) throw error;
@@ -132,6 +133,7 @@ export default async function handler(req, res) {
             content: input.body
           })
           .eq('id', id)
+          .eq('owner_id', identity.userId)
           .select('id')
           .maybeSingle();
 
@@ -149,6 +151,7 @@ export default async function handler(req, res) {
         .from('notes')
         .delete()
         .eq('id', id)
+          .eq('owner_id', identity.userId)
         .select('id')
         .maybeSingle();
 

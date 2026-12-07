@@ -123,3 +123,26 @@
 - 위조, 만료, 다른 서비스용 토큰: 심판 검증 예정.
 - 심판 판정: 미확인.
 
+
+## 4단계: 로그인해도 내 자료만 보이게 합니다
+
+### 구현 내용
+- A/B 계정별 가상 메모 소유자 지정 SQL 적용.
+- GET, PUT, DELETE 요청에 서버 검증 사용자 ID 기반 소유자 검사 추가.
+- POST 요청은 서버에서 검증한 사용자 ID로 저장.
+- 타인 메모 접근 시 HTTP 404 반환.
+- 메모 소유자 변경 방지.
+- Supabase RLS SELECT, INSERT, UPDATE, DELETE 정책 적용.
+- anon 권한 회수 및 authenticated 최소 CRUD 권한 설정 SQL 적용.
+- 기존 인증 도우미와 보안 헤더 유지.
+
+### 실행 방법
+- npm ci
+- npm run build -- --local
+- npm run bundle
+
+### 검증 상태
+- API 소유자 검사 코드 및 문법 검사 완료.
+- RLS 정책 4개 생성 확인.
+- 실제 DB 권한 및 A/B 교차 접근 시험은 별도 확인 필요.
+- 심판 최종 판정 미확인.
