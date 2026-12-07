@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Password Guessing",
+    "mitre": "T1110.001",
+    "conditions": {
+      "sameSource": true,
+      "sameAccount": true,
+      "windowSeconds": 300,
+      "minimumFailures": 10
+    },
+    "basis": "Repeated authentication failures against one account.",
+    "reference": "https://attack.mitre.org/techniques/T1110/001/"
+  },
+  {
+    "name": "Password Spraying",
+    "mitre": "T1110.003",
+    "conditions": {
+      "sameSource": true,
+      "multipleAccounts": true,
+      "windowSeconds": 300,
+      "minimumAccounts": 5
+    },
+    "basis": "Authentication attempts across multiple accounts may indicate password spraying.",
+    "reference": "https://attack.mitre.org/techniques/T1110/003/"
+  }
+]
