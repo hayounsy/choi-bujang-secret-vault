@@ -1,0 +1,167 @@
+{
+  "schema": "aleph.xdr.result.v1",
+  "moduleKey": "web-injection",
+  "decisions": [
+    {
+      "alertId": "wi-01",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "SQL Injection"
+    },
+    {
+      "alertId": "wi-02",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "Cross-Site Scripting"
+    },
+    {
+      "alertId": "wi-03",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "Path Traversal"
+    },
+    {
+      "alertId": "wi-04",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "SQL Injection"
+    },
+    {
+      "alertId": "wi-05",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "SQL Injection + Cross-Site Scripting"
+    },
+    {
+      "alertId": "wi-06",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "Command Injection"
+    },
+    {
+      "alertId": "wi-07",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "Path Traversal"
+    },
+    {
+      "alertId": "wi-08",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "SQL Injection"
+    },
+    {
+      "alertId": "wi-09",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "Suspicious web request"
+    },
+    {
+      "alertId": "wi-10",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "Suspicious web request"
+    },
+    {
+      "alertId": "wi-11",
+      "action": "alert",
+      "confidence": 0.7,
+      "reason": "Cross-Site Scripting"
+    },
+    {
+      "alertId": "wi-12",
+      "action": "alert",
+      "confidence": 0.7,
+      "reason": "Path Traversal"
+    },
+    {
+      "alertId": "wi-13",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "Suspicious web request"
+    },
+    {
+      "alertId": "wi-14",
+      "action": "alert",
+      "confidence": 0.7,
+      "reason": "SQL Injection"
+    },
+    {
+      "alertId": "wi-15",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "Suspicious web request"
+    },
+    {
+      "alertId": "wi-16",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "Suspicious web request"
+    },
+    {
+      "alertId": "wi-17",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "Suspicious web request"
+    },
+    {
+      "alertId": "wi-18",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    },
+    {
+      "alertId": "wi-19",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    },
+    {
+      "alertId": "wi-20",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    },
+    {
+      "alertId": "wi-21",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    },
+    {
+      "alertId": "wi-22",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    },
+    {
+      "alertId": "wi-23",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    },
+    {
+      "alertId": "wi-24",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    },
+    {
+      "alertId": "wi-25",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    },
+    {
+      "alertId": "wi-26",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal activity"
+    }
+  ],
+  "counts": {
+    "block": 8,
+    "alert": 9,
+    "record": 9
+  }
+}

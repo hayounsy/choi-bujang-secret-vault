@@ -1,0 +1,42 @@
+[
+  {
+    "name": "SQL Injection",
+    "mitre": "T1190",
+    "conditions": {
+      "signal": "SQL injection syntax",
+      "minimumCount": 5,
+      "minimumLevel": 10
+    },
+    "basis": "Repeated abnormal SQL syntax in web requests."
+  },
+  {
+    "name": "Cross-Site Scripting",
+    "mitre": "T1190",
+    "conditions": {
+      "signal": "Script injection markers",
+      "minimumCount": 5,
+      "minimumLevel": 10
+    },
+    "basis": "Repeated script injection markers in web input."
+  },
+  {
+    "name": "Path Traversal",
+    "mitre": "T1190",
+    "conditions": {
+      "signal": "Repeated parent directory traversal",
+      "minimumCount": 5,
+      "minimumLevel": 10
+    },
+    "basis": "Repeated attempts to access unintended file paths."
+  },
+  {
+    "name": "Command Injection",
+    "mitre": "T1190",
+    "conditions": {
+      "signal": "Command separator markers",
+      "minimumCount": 5,
+      "minimumLevel": 10
+    },
+    "basis": "Repeated command injection indicators in web requests."
+  }
+]
