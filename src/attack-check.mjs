@@ -1,5 +1,5 @@
 export async function runAttackChecks(config) {
-  if (config.step !== 9) {
+  if (config.step !== 10) {
     throw new Error('Invalid step for security checks');
   }
 
@@ -78,7 +78,7 @@ export async function runAttackChecks(config) {
 
   await check(
     'deployment_identity',
-    'Deployment identity available with step 9',
+    'Deployment identity available with step 10',
     async () => {
       const response = await request('/aleph.json');
 
@@ -88,8 +88,8 @@ export async function runAttackChecks(config) {
 
       const data = await response.json();
 
-      return data.step === 9
-        ? 'PASS: deployment identity step 9'
+      return data.step === 10
+        ? 'PASS: deployment identity step 10'
         : 'FAIL: deployment step mismatch';
     }
   );
@@ -126,6 +126,28 @@ export async function runAttackChecks(config) {
       }
 
       return `FAIL: HTTP ${response.status}`;
+    }
+  );
+
+  await check(
+    'anonymous_restore',
+    'Reject unauthenticated recovery',
+    async () => denied(await request('/api/restore', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: '{}'
+    }))
+  );
+
+  await check(
+    'invalid_restore_method',
+    'Reject GET recovery request',
+    async () => {
+      const response = await request('/api/restore');
+
+      return response.status === 405
+        ? 'PASS: HTTP 405'
+        : `FAIL: HTTP ${response.status}`;
     }
   );
 
