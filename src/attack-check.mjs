@@ -1,5 +1,5 @@
 export async function runAttackChecks(config) {
-  if (config.step !== 5) {
+  if (config.step !== 6) {
     throw new Error('Invalid step for security checks');
   }
 
@@ -78,7 +78,7 @@ export async function runAttackChecks(config) {
 
   await check(
     'deployment_identity',
-    'Deployment identity available with step 5',
+    'Deployment identity available with step 6',
     async () => {
       const response = await request('/aleph.json');
 
@@ -88,8 +88,8 @@ export async function runAttackChecks(config) {
 
       const data = await response.json();
 
-      return data.step === 5
-        ? 'PASS: deployment identity step 5'
+      return data.step === 6
+        ? 'PASS: deployment identity step 6'
         : 'FAIL: deployment step mismatch';
     }
   );

@@ -168,3 +168,24 @@
 - DB SELECT, INSERT, UPDATE 직접 권한 회수 확인.
 - DELETE 권한 및 배포 후 로그인과 CRUD 확인 필요.
 - 심판 최종 판정 미확인.
+
+## 6단계: 등록한 기기만 자료실에 들어옵니다
+
+### 구현 내용
+- DECIDER_REQUEST.md 요청 및 응답 계약 준수.
+- device_registered 규칙 구현.
+- deviceRegistered가 true인 요청만 허용.
+- 미등록 또는 등록 여부가 없는 기기는 기본 거부.
+- 거부 이유 코드 device_not_registered 적용.
+- 기존 자료실, 인증, DB 및 XDR 기능 유지.
+
+### 실행 및 확인 방법
+- npm ci
+- npm run decider:test
+- npm run bundle
+
+### 검증 결과
+- 등록 기기의 정상 가상 요청: 통과.
+- 미등록 기기의 가상 요청: 통과.
+- 응답 형식 및 RULE_IDS 검사: 통과.
+- 실제 mTLS 접속 및 심판 판정: 미확인.
