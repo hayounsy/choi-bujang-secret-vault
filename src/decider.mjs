@@ -1,6 +1,9 @@
+import { classifyResource, RESOURCES } from './resources.mjs';
+
 export const RULE_IDS = Object.freeze([
   'device_registered',
-  'step_up_required'
+  'step_up_required',
+  'resource_scope'
 ]);
 
 export async function decide(request) {
@@ -20,6 +23,35 @@ export async function decide(request) {
       'deny',
       'device_not_registered',
       ['device_registered']
+    );
+  }
+
+  // Stage 8: exact resource and route authorization.
+  const canonicalPath = request.path?.startsWith('/api/')
+    ? request.path
+    : '/api' + request.path;
+
+  const resource = classifyResource(canonicalPath);
+
+  const expectedRoute = resource
+    ? request.method + ' ' + resource.route
+    : null;
+
+  const routeMatches = resource && (
+    request.route === expectedRoute ||
+    request.route === expectedRoute.replace(' /api/', ' /')
+  );
+
+  const permitted = resource &&
+    request.service === resource.service &&
+    routeMatches &&
+    RESOURCES[resource.resourceId].methods.includes(request.method);
+
+  if (!permitted) {
+    return result(
+      'deny',
+      'resource_not_allowed',
+      ['device_registered', 'resource_scope']
     );
   }
 
@@ -64,7 +96,7 @@ export async function decide(request) {
   const sensitiveRead =
     request.service === 'notes' &&
     request.method === 'GET' &&
-    request.route === 'GET /notes/:id';
+    resource.resourceId === 'personal_note';
 
   const risky =
     (trusted && riskScore >= 1) ||
@@ -81,13 +113,13 @@ export async function decide(request) {
     return result(
       'step_up',
       'step_up_required',
-      ['device_registered', 'step_up_required']
+      ['device_registered', 'step_up_required', 'resource_scope']
     );
   }
 
   return result(
     'allow',
     'approved',
-    ['device_registered', 'step_up_required']
+    ['device_registered', 'step_up_required', 'resource_scope']
   );
 }

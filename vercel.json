@@ -1,23 +1,31 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "npm run build",
-  "outputDirectory": "public",
-  "rewrites": [
-    {
-      "source": "/api/notes/:id",
-      "destination": "/api/notes?id=:id"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        }
-      ]
-    }
-  ]
+    "$schema":  "https://openapi.vercel.sh/vercel.json",
+    "framework":  null,
+    "buildCommand":  "npm run build",
+    "outputDirectory":  "public",
+    "rewrites":  [
+                     {
+                         "destination":  "/api/notes?id=:id",
+                         "source":  "/api/notes/:id"
+                     },
+                     {
+                         "destination":  "/api/notices?id=:id",
+                         "source":  "/api/notices/:id"
+                     },
+                     {
+                         "destination":  "/api/manage-notices?id=:id",
+                         "source":  "/api/manage-notices/:id"
+                     }
+                 ],
+    "headers":  [
+                    {
+                        "source":  "/(.*)",
+                        "headers":  [
+                                        {
+                                            "key":  "X-Content-Type-Options",
+                                            "value":  "nosniff"
+                                        }
+                                    ]
+                    }
+                ]
 }

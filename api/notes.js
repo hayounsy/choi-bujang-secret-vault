@@ -41,6 +41,16 @@ export default async function handler(req, res) {
       }
     });
 
+    const allowedQueryKeys = new Set(['id']);
+
+    if (Object.keys(req.query ?? {}).some(
+      key => !allowedQueryKeys.has(key)
+    )) {
+      return res.status(403).json({
+        error: 'Resource scope denied'
+      });
+    }
+
     const id = req.query?.id;
 
     if (id !== undefined &&
