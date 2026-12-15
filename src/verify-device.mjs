@@ -115,7 +115,10 @@ export async function verifyDeviceRequest({
       if (
         req.body !== undefined &&
         req.body !== null &&
-        req.body !== ''
+        req.body !== '' &&
+        !(typeof req.body === 'object' &&
+          !Array.isArray(req.body) &&
+          Object.keys(req.body).length === 0)
       ) {
         return { ok: false };
       }
