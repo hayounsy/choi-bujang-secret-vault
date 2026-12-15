@@ -151,5 +151,45 @@ export async function runAttackChecks(config) {
     }
   );
 
+  await check(
+    'pwa_manifest',
+    'Installable app manifest available',
+    async () => {
+      const response = await request('/manifest.webmanifest');
+
+      if (!response.ok) {
+        return `FAIL: HTTP ${response.status}`;
+      }
+
+      const data = await response.json();
+
+      return data.display === 'standalone' &&
+        data.start_url === '/' &&
+        typeof data.name === 'string' &&
+        data.icons?.some(i => i.sizes === '192x192') &&
+        data.icons?.some(i => i.sizes === '512x512')
+        ? 'PASS: valid application manifest'
+        : 'FAIL: manifest configuration';
+    }
+  );
+
+  await check(
+    'anonymous_device_registration',
+    'Reject unauthenticated device registration',
+    async () => denied(await request('/api/device', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: '{}'
+    }))
+  );
+
+  await check(
+    'anonymous_device_status',
+    'Reject unauthenticated device status lookup',
+    async () => denied(
+      await request('/api/device?id=0000000000000000')
+    )
+  );
+
   return attempts;
 }

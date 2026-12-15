@@ -28,10 +28,10 @@ window.addEventListener('appinstalled', () => {
 function updateNetworkStatus() {
   if (navigator.onLine) {
     networkStatus.textContent =
-      'Online - server verification required.';
+      '온라인 · 서버 연결 가능';
   } else {
     networkStatus.textContent =
-      'Offline - protected data is unavailable.';
+      '오프라인 · 보호 자료 접근 불가';
 
     document.querySelector('#notes').replaceChildren();
     document.querySelector('#notes').hidden = true;
@@ -39,7 +39,7 @@ function updateNetworkStatus() {
     document.querySelector('#note-form').reset();
 
     deviceStatus.textContent =
-      'Offline - device verification unavailable.';
+      '오프라인 · 기기 검증 불가';
   }
 }
 

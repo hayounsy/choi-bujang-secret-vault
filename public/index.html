@@ -32,6 +32,10 @@
     button { background: #2563eb; color: white; cursor: pointer; }
     [hidden] { display: none !important; }
     #auth-message { color: #bfd0e5; }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 </style>
 </head>
 <body>
@@ -112,6 +116,7 @@ async function refreshScreen() {
   const current = ++generation;
 
   hideProtectedData();
+  approvalBtn.textContent = '기기 승인 요청';
 
   const session = await getSession();
 
@@ -121,13 +126,13 @@ async function refreshScreen() {
 
   if (!session) {
     clearDevice();
-    deviceStatus.textContent = 'Login required';
-    message.textContent = 'Login required';
+    deviceStatus.textContent = '로그인이 필요합니다.';
+    message.textContent = '로그인 후 기기 승인을 요청해 주세요.';
     return;
   }
 
   if (!navigator.onLine) {
-    deviceStatus.textContent = 'Offline';
+    deviceStatus.textContent = '오프라인 · 서버 확인 불가';
     return;
   }
 
@@ -136,12 +141,25 @@ async function refreshScreen() {
 
     if (current !== generation) return;
 
+    const statusLabels = {
+      unregistered: '미등록 기기',
+      pending: '관리자 승인 대기 중',
+      approved: '서버 승인 완료 · 요청 검증 중',
+      revoked: '기기 승인 취소',
+      unverified: '서버 확인 실패'
+    };
+
     deviceStatus.textContent =
-      'Server status: ' + device.status +
+      (statusLabels[device.status] || '기기 미확인') +
       (device.deviceId ? ' / ID: ' + device.deviceId : '');
 
+    approvalBtn.textContent =
+      device.status === 'pending'
+        ? '승인 상태 확인'
+        : '기기 승인 요청';
+
     if (device.status !== 'approved') {
-      message.textContent = 'Device approval required';
+      message.textContent = '서버에서 승인된 기기만 자료실을 이용할 수 있습니다.';
       return;
     }
 
@@ -155,11 +173,17 @@ async function refreshScreen() {
     list.hidden = false;
     editor.hidden = false;
 
-    message.textContent = 'Verified device access';
+    deviceStatus.textContent =
+      '기기 승인 및 검증 완료 / ID: ' + device.deviceId;
+
+    approvalBtn.textContent = '승인 완료';
+    approvalBtn.disabled = true;
+
+    message.textContent = '승인된 기기로 안전하게 접속했습니다.';
 
   } catch {
     hideProtectedData();
-    message.textContent = 'Device or data verification failed';
+    message.textContent = '기기 또는 자료 검증에 실패했습니다.';
   }
 }
 
@@ -176,9 +200,9 @@ approvalBtn.addEventListener('click', async () => {
     await refreshScreen();
 
   } catch {
-    message.textContent = 'Device registration failed';
+    message.textContent = '기기 등록에 실패했습니다.';
   } finally {
-    approvalBtn.disabled = !navigator.onLine || !(await getSession());
+    approvalBtn.disabled = !navigator.onLine || !(await getSession()) || !list.hidden;
   }
 });
 
@@ -203,7 +227,7 @@ form.addEventListener('submit', async event => {
     await refreshScreen();
 
   } catch {
-    message.textContent = 'Login failed';
+    message.textContent = '로그인에 실패했습니다.';
   } finally {
     document.querySelector('#password').value = '';
   }
@@ -232,7 +256,7 @@ noteForm.addEventListener('submit', async event => {
 
   } catch {
     hideProtectedData();
-    message.textContent = 'Request denied or unavailable';
+    message.textContent = '요청이 거부되었거나 서버에 연결할 수 없습니다.';
   }
 });
 
@@ -241,7 +265,7 @@ window.addEventListener('offline', () => {
   hideProtectedData();
   clearDevice();
   approvalBtn.disabled = true;
-  deviceStatus.textContent = 'Offline - verification unavailable';
+  deviceStatus.textContent = '오프라인 · 보호 자료 접근 불가';
 });
 
 window.addEventListener('online', () => {
