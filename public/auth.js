@@ -1,11 +1,27 @@
-const SESSION_KEY = 'aleph_session';
+let activeSession = null;
+
+try {
+  sessionStorage.removeItem('aleph_session');
+  localStorage.removeItem('aleph_session');
+} catch {
+  // Storage may be unavailable.
+}
 
 export async function login(email, password) {
+  activeSession = null;
+
   try {
     const response = await fetch('/api/auth', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'login', email, password })
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'login',
+        email,
+        password
+      })
     });
 
     const data = await response.json();
@@ -14,42 +30,46 @@ export async function login(email, password) {
       return { error: { message: data.error } };
     }
 
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(data.session));
+    if (
+      typeof data.session?.access_token !== 'string' ||
+      !Number.isFinite(data.session?.expires_at) ||
+      data.session.expires_at <= Date.now() / 1000
+    ) {
+      return { error: { message: 'Invalid session' } };
+    }
 
-    return { data: { session: data.session }, error: null };
+    activeSession = data.session;
+
+    return {
+      data: { session: activeSession },
+      error: null
+    };
   } catch {
     return { error: { message: 'Login unavailable' } };
   }
 }
 
 export async function getSession() {
-  const raw = sessionStorage.getItem(SESSION_KEY);
-
-  if (!raw) return null;
-
-  try {
-    const session = JSON.parse(raw);
-
-    if (!session.access_token ||
-        session.expires_at <= Math.floor(Date.now() / 1000)) {
-      sessionStorage.removeItem(SESSION_KEY);
-      return null;
-    }
-
-    return session;
-  } catch {
-    sessionStorage.removeItem(SESSION_KEY);
+  if (
+    !activeSession?.access_token ||
+    activeSession.expires_at <= Date.now() / 1000
+  ) {
+    activeSession = null;
     return null;
   }
+
+  return activeSession;
 }
 
 export async function logout() {
   const session = await getSession();
+  activeSession = null;
 
   try {
     if (session) {
       const response = await fetch('/api/auth', {
         method: 'POST',
+        cache: 'no-store',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`
@@ -58,14 +78,20 @@ export async function logout() {
       });
 
       if (!response.ok) {
-        return { error: { message: 'Server logout failed' } };
+        return {
+          error: { message: 'Server logout failed' }
+        };
       }
     }
 
     return { error: null };
   } catch {
-    return { error: { message: 'Server logout unavailable' } };
-  } finally {
-    sessionStorage.removeItem(SESSION_KEY);
+    return {
+      error: { message: 'Server logout unavailable' }
+    };
   }
 }
+
+window.addEventListener('pagehide', () => {
+  activeSession = null;
+});

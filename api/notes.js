@@ -1,3 +1,4 @@
+import { verifyDeviceRequest } from '../src/verify-device.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { createLoginVerifier } from '../src/verify-login.mjs';
 import { readFileSync } from 'node:fs';
@@ -56,6 +57,23 @@ export default async function handler(req, res) {
     if (id !== undefined &&
         (typeof id !== 'string' || !UUID.test(id))) {
       return res.status(400).json({ error: 'Invalid note ID' });
+    }
+
+    const signedPath = id
+      ? '/api/notes/' + id
+      : '/api/notes';
+
+    const device = await verifyDeviceRequest({
+      req,
+      identity,
+      db: supabase,
+      path: signedPath
+    });
+
+    if (!device.ok) {
+      return res.status(403).json({
+        error: 'Device verification required'
+      });
     }
 
     if (req.method === 'GET') {

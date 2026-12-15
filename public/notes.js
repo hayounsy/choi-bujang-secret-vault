@@ -1,31 +1,26 @@
-import { getSession } from './auth.js';
+import { signedFetch } from './device.js';
 
-export async function requestNotes(method = 'GET', id = null, body = null) {
-  const session = await getSession();
+export async function requestNotes(
+  method = 'GET',
+  id = null,
+  body = null
+) {
+  const path = id
+    ? `/api/notes/${encodeURIComponent(id)}`
+    : '/api/notes';
 
-  if (!session) {
-    throw new Error('로그인이 필요합니다.');
-  }
-
-  const headers = {
-    Authorization: `Bearer ${session.access_token}`,
-    'Content-Type': 'application/json'
-  };
-
-  const response = await fetch(
-    id ? `/api/notes/${encodeURIComponent(id)}` : '/api/notes',
-    {
-      method,
-      headers,
-      cache: 'no-store',
-      ...(body !== null ? { body: JSON.stringify(body) } : {})
-    }
+  const response = await signedFetch(
+    method,
+    path,
+    body
   );
 
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.error || `HTTP ${response.status}`);
+    throw new Error(
+      data.error || `HTTP ${response.status}`
+    );
   }
 
   return data;

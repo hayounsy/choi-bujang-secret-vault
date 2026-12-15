@@ -1,3 +1,4 @@
+import { verifyDeviceRequest } from '../src/verify-device.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { createLoginVerifier } from '../src/verify-login.mjs';
 import { readFileSync } from 'node:fs';
@@ -51,6 +52,19 @@ export default async function handler(req, res) {
         autoRefreshToken: false
       }
     });
+
+    const device = await verifyDeviceRequest({
+      req,
+      identity,
+      db,
+      path: '/api/notices/' + id
+    });
+
+    if (!device.ok) {
+      return res.status(403).json({
+        error: 'Device verification required'
+      });
+    }
 
     const { data, error } = await db
       .from('class_notices')

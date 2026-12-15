@@ -3,7 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BYTE BACK | 자료실</title>
+  <title>BYTE BACK | Secure Vault</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="theme-color" content="#101a28">
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; }
     body { margin: 0; min-height: 100vh; background: #101a28; color: #ecf4ff; }
@@ -32,11 +36,32 @@
 </head>
 <body>
   <main>
-    <div class="eyebrow">BYTE BACK · 2단계 서버 자료 이전</div>
+    <div class="eyebrow">BYTE BACK · SECURE ACCESS</div>
     <h1>자료실</h1>
     <p>자료를 서버 데이터베이스로 이전했습니다. 아래 기록은 모두 실습을 위해 만든 가상 자료입니다.</p>
-    <div class="notice">자료는 서버 API를 통해 조회합니다. 아직 사용자 인증이 적용되지 않아 누구나 API를 호출할 수 있습니다.</div>
-    <section id="auth-panel">
+    <div class="notice">자료는 인증된 서버 API를 통해 조회합니다. 앱 설치만으로 기기 승인이나 접근 권한이 부여되지는 않습니다.</div>
+    <section id="device-panel" class="notice">
+    <h2>기기 승인 상태</h2>
+    <p id="device-status" role="status">
+        서버 확인 전 · 미확인 기기
+    </p>
+    <p>
+        앱 설치 여부와 기기 승인 여부는 다릅니다.
+        서버에서 등록 기기로 확인해야 합니다.
+    </p>
+    <button id="device-approval-btn" type="button" disabled>
+        기기 승인 요청
+    </button>
+</section>
+
+<section id="install-panel">
+    <h2>BYTE BACK 앱 설치</h2>
+    <p>브라우저 메뉴에서 이 자료실을 앱으로 설치할 수 있습니다.</p>
+    <button id="install-btn" type="button" hidden>앱 설치</button>
+    <p id="network-status" role="status"></p>
+</section>
+
+<section id="auth-panel">
   <form id="login-form">
     <h2>자료실 로그인</h2>
     <input id="email" type="email" placeholder="이메일" autocomplete="username" required>
@@ -57,90 +82,184 @@
 <ul hidden id="notes" aria-live="polite"><li>가상 자료를 불러오는 중입니다.</li></ul>
   </main>
   <script type="module">
-  import { login, logout, getSession } from './auth.js';
-  import { requestNotes, renderNotes } from './notes.js';
+import { login, logout, getSession } from './auth.js';
+import { requestNotes, renderNotes } from './notes.js';
+import {
+  registerDevice,
+  getDeviceStatus,
+  clearDevice
+} from './device.js';
 
-  const form = document.querySelector('#login-form');
-  const logoutBtn = document.querySelector('#logout-btn');
-  const message = document.querySelector('#auth-message');
-  const list = document.querySelector('#notes');
-  const editor = document.querySelector('#note-editor');
-  const noteForm = document.querySelector('#note-form');
+const form = document.querySelector('#login-form');
+const logoutBtn = document.querySelector('#logout-btn');
+const message = document.querySelector('#auth-message');
+const list = document.querySelector('#notes');
+const editor = document.querySelector('#note-editor');
+const noteForm = document.querySelector('#note-form');
+const approvalBtn = document.querySelector('#device-approval-btn');
+const deviceStatus = document.querySelector('#device-status');
 
-  async function refreshScreen() {
-    const session = await getSession();
+let generation = 0;
 
-    form.hidden = !!session;
-    logoutBtn.hidden = !session;
-    list.hidden = !session;
-    editor.hidden = !session;
+function hideProtectedData() {
+  list.replaceChildren();
+  list.hidden = true;
+  editor.hidden = true;
+  noteForm.reset();
+}
 
-    list.replaceChildren();
+async function refreshScreen() {
+  const current = ++generation;
 
-    if (session) {
-      message.textContent = '로그인 상태입니다.';
-      await renderNotes(list);
-    } else {
-      noteForm.reset();
-      message.textContent = '로그인이 필요합니다.';
-    }
+  hideProtectedData();
+
+  const session = await getSession();
+
+  form.hidden = !!session;
+  logoutBtn.hidden = !session;
+  approvalBtn.disabled = !session || !navigator.onLine;
+
+  if (!session) {
+    clearDevice();
+    deviceStatus.textContent = 'Login required';
+    message.textContent = 'Login required';
+    return;
   }
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  if (!navigator.onLine) {
+    deviceStatus.textContent = 'Offline';
+    return;
+  }
 
-    try {
-      const email = document.querySelector('#email').value;
-      const password = document.querySelector('#password').value;
+  try {
+    const device = await getDeviceStatus();
 
-      const { error } = await login(email, password);
+    if (current !== generation) return;
 
-      document.querySelector('#password').value = '';
+    deviceStatus.textContent =
+      'Server status: ' + device.status +
+      (device.deviceId ? ' / ID: ' + device.deviceId : '');
 
-      if (error) throw error;
-
-      form.reset();
-      await refreshScreen();
-
-    } catch (error) {
-      message.textContent = '로그인 또는 자료 조회 실패: ' + error.message;
+    if (device.status !== 'approved') {
+      message.textContent = 'Device approval required';
+      return;
     }
-  });
 
-  logoutBtn.addEventListener('click', async () => {
-    try {
-      const { error } = await logout();
+    const temporaryList = document.createElement('ul');
 
-      if (error) throw error;
+    await renderNotes(temporaryList);
 
-      await refreshScreen();
+    if (current !== generation || !navigator.onLine) return;
 
-    } catch (error) {
-      message.textContent = '로그아웃 실패: ' + error.message;
+    list.replaceChildren(...temporaryList.childNodes);
+    list.hidden = false;
+    editor.hidden = false;
+
+    message.textContent = 'Verified device access';
+
+  } catch {
+    hideProtectedData();
+    message.textContent = 'Device or data verification failed';
+  }
+}
+
+approvalBtn.addEventListener('click', async () => {
+  approvalBtn.disabled = true;
+
+  try {
+    const device = await registerDevice();
+
+    deviceStatus.textContent =
+      'Server status: ' + device.status +
+      ' / ID: ' + device.deviceId;
+
+    await refreshScreen();
+
+  } catch {
+    message.textContent = 'Device registration failed';
+  } finally {
+    approvalBtn.disabled = !navigator.onLine || !(await getSession());
+  }
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+
+  ++generation;
+  hideProtectedData();
+  clearDevice();
+
+  try {
+    const result = await login(
+      document.querySelector('#email').value,
+      document.querySelector('#password').value
+    );
+
+    if (result.error) {
+      throw new Error(result.error.message);
     }
-  });
 
-  noteForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
+    form.reset();
+    await refreshScreen();
 
-    try {
-      await requestNotes('POST', null, {
-        title: document.querySelector('#note-title').value,
-        body: document.querySelector('#note-body').value
-      });
+  } catch {
+    message.textContent = 'Login failed';
+  } finally {
+    document.querySelector('#password').value = '';
+  }
+});
 
-      noteForm.reset();
-      await renderNotes(list);
-      message.textContent = '메모가 추가됐습니다.';
+logoutBtn.addEventListener('click', async () => {
+  ++generation;
+  hideProtectedData();
+  clearDevice();
 
-    } catch (error) {
-      message.textContent = '메모 추가 실패: ' + error.message;
-    }
-  });
+  await logout();
+  await refreshScreen();
+});
 
-  refreshScreen().catch(error => {
-    message.textContent = error.message;
-  });
+noteForm.addEventListener('submit', async event => {
+  event.preventDefault();
+
+  try {
+    await requestNotes('POST', null, {
+      title: document.querySelector('#note-title').value,
+      body: document.querySelector('#note-body').value
+    });
+
+    noteForm.reset();
+    await refreshScreen();
+
+  } catch {
+    hideProtectedData();
+    message.textContent = 'Request denied or unavailable';
+  }
+});
+
+window.addEventListener('offline', () => {
+  ++generation;
+  hideProtectedData();
+  clearDevice();
+  approvalBtn.disabled = true;
+  deviceStatus.textContent = 'Offline - verification unavailable';
+});
+
+window.addEventListener('online', () => {
+  refreshScreen();
+});
+
+window.addEventListener('pagehide', () => {
+  ++generation;
+  hideProtectedData();
+  clearDevice();
+});
+
+window.addEventListener('pageshow', () => {
+  refreshScreen();
+});
+
+refreshScreen();
 </script>
+<script type="module" src="/pwa.js"></script>
 </body>
 </html>
