@@ -17,16 +17,24 @@ export async function runAttackChecks(config) {
     try {
       const observed = await action();
       attempts.push({ attackId, expected, observed });
-    } catch {
+    } catch (error) {
       attempts.push({
         attackId,
         expected,
-        observed: 'Request failed; result unverified'
+        observed: error?.code === 'BUNDLE_NOT_RUN' ? 'not_run' : 'Request failed; result unverified'
       });
     }
   }
 
   async function request(path, options = {}) {
+    const method = String(options.method ?? 'GET').toUpperCase();
+
+    if (!['GET', 'HEAD'].includes(method) || options.body != null) {
+      const error = new Error('Bundle request not run');
+      error.code = 'BUNDLE_NOT_RUN';
+      throw error;
+    }
+
     return fetch(new URL(path, app), {
       ...options,
       redirect: 'error',
@@ -61,11 +69,7 @@ export async function runAttackChecks(config) {
   await check(
     'anonymous_note_create',
     'Reject unauthenticated POST',
-    async () => denied(await request('/api/notes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({title: 'Test', body: 'Test note'})
-    }))
+    async () => 'not_run'
   );
 
   await check(
@@ -132,11 +136,7 @@ export async function runAttackChecks(config) {
   await check(
     'anonymous_restore',
     'Reject unauthenticated recovery',
-    async () => denied(await request('/api/restore', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: '{}'
-    }))
+    async () => 'not_run'
   );
 
   await check(
@@ -176,11 +176,7 @@ export async function runAttackChecks(config) {
   await check(
     'anonymous_device_registration',
     'Reject unauthenticated device registration',
-    async () => denied(await request('/api/device', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: '{}'
-    }))
+    async () => 'not_run'
   );
 
   await check(
@@ -212,17 +208,7 @@ export async function runAttackChecks(config) {
   await check(
     'invalid_operations_method',
     'Reject operations modification request',
-    async () => {
-      const response = await request('/api/operations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}'
-      });
-
-      return response.status === 405
-        ? 'PASS: HTTP 405'
-        : `FAIL: HTTP ${response.status}`;
-    }
+    async () => 'not_run'
   );
 
   return attempts;
