@@ -15,7 +15,7 @@ export async function runAttackChecks(config) {
 
   async function check(attackId, expected, action) {
     try {
-      const observed = await action();
+      const observed = await action(attackId);
       attempts.push({ attackId, expected, observed });
     } catch (error) {
       attempts.push({
@@ -26,7 +26,7 @@ export async function runAttackChecks(config) {
     }
   }
 
-  async function request(path, options = {}) {
+  async function request(attackId, path, options = {}) {
     const method = String(options.method ?? 'GET').toUpperCase();
 
     if (!['GET', 'HEAD'].includes(method) || options.body != null) {
@@ -37,6 +37,7 @@ export async function runAttackChecks(config) {
 
     return fetch(new URL(path, app), {
       ...options,
+      alephEvidence: { caseId: attackId, requestKey: 'probe' },
       redirect: 'error',
       signal: AbortSignal.timeout(10000)
     });
@@ -50,20 +51,20 @@ export async function runAttackChecks(config) {
     }
 
     if (!type.includes('application/json')) {
-      return 'FAIL: JSON response missing';
+      return `FAIL: HTTP ${response.status}, JSON response missing`;
     }
 
     const data = await response.json();
 
     return typeof data.error === 'string' && !data.notes
       ? `PASS: HTTP ${response.status}, JSON error`
-      : 'FAIL: unexpected response';
+      : `FAIL: HTTP ${response.status}, unexpected response`;
   }
 
   await check(
     'anonymous_note_read',
     'Reject unauthenticated GET',
-    async () => denied(await request('/api/notes'))
+    async (attackId) => denied(await request(attackId, '/api/notes'))
   );
 
   await check(
@@ -75,7 +76,7 @@ export async function runAttackChecks(config) {
   await check(
     'invalid_token',
     'Reject invalid authorization token',
-    async () => denied(await request('/api/notes', {
+    async (attackId) => denied(await request(attackId, '/api/notes', {
       headers: { Authorization: 'Bearer invalid-token' }
     }))
   );
@@ -83,8 +84,8 @@ export async function runAttackChecks(config) {
   await check(
     'deployment_identity',
     'Deployment identity available with step 12',
-    async () => {
-      const response = await request('/aleph.json');
+    async (attackId) => {
+      const response = await request(attackId, '/aleph.json');
 
       if (!response.ok) {
         return `FAIL: HTTP ${response.status}`;
@@ -93,29 +94,29 @@ export async function runAttackChecks(config) {
       const data = await response.json();
 
       return data.step === 12
-        ? 'PASS: deployment identity step 12'
-        : 'FAIL: deployment step mismatch';
+        ? `PASS: HTTP ${response.status}, deployment identity step 12`
+        : `FAIL: HTTP ${response.status}, deployment step mismatch`;
     }
   );
 
   await check(
     'security_header',
     'X-Content-Type-Options: nosniff',
-    async () => {
-      const response = await request('/');
+    async (attackId) => {
+      const response = await request(attackId, '/');
 
       return response.ok &&
         response.headers.get('x-content-type-options') === 'nosniff'
-        ? 'PASS: nosniff header present'
-        : 'FAIL: security header missing';
+        ? `PASS: HTTP ${response.status}, nosniff header present`
+        : `FAIL: HTTP ${response.status}, security header missing`;
     }
   );
 
   await check(
     'public_static_notes',
     'No public static notes',
-    async () => {
-      const response = await request('/data.json');
+    async (attackId) => {
+      const response = await request(attackId, '/data.json');
 
       if (response.status === 404) {
         return 'PASS: HTTP 404';
@@ -125,7 +126,7 @@ export async function runAttackChecks(config) {
         const data = await response.json();
 
         if (Array.isArray(data.notes) && data.notes.length === 0) {
-          return 'PASS: zero public notes';
+          return `PASS: HTTP ${response.status}, zero public notes`;
         }
       }
 
@@ -142,8 +143,8 @@ export async function runAttackChecks(config) {
   await check(
     'invalid_restore_method',
     'Reject GET recovery request',
-    async () => {
-      const response = await request('/api/restore');
+    async (attackId) => {
+      const response = await request(attackId, '/api/restore');
 
       return response.status === 405
         ? 'PASS: HTTP 405'
@@ -154,8 +155,8 @@ export async function runAttackChecks(config) {
   await check(
     'pwa_manifest',
     'Installable app manifest available',
-    async () => {
-      const response = await request('/manifest.webmanifest');
+    async (attackId) => {
+      const response = await request(attackId, '/manifest.webmanifest');
 
       if (!response.ok) {
         return `FAIL: HTTP ${response.status}`;
@@ -168,8 +169,8 @@ export async function runAttackChecks(config) {
         typeof data.name === 'string' &&
         data.icons?.some(i => i.sizes === '192x192') &&
         data.icons?.some(i => i.sizes === '512x512')
-        ? 'PASS: valid application manifest'
-        : 'FAIL: manifest configuration';
+        ? `PASS: HTTP ${response.status}, valid application manifest`
+        : `FAIL: HTTP ${response.status}, manifest configuration`;
     }
   );
 
@@ -182,24 +183,24 @@ export async function runAttackChecks(config) {
   await check(
     'anonymous_device_status',
     'Reject unauthenticated device status lookup',
-    async () => denied(
-      await request('/api/device?id=0000000000000000')
+    async (attackId) => denied(
+      await request(attackId, '/api/device?id=0000000000000000')
     )
   );
 
   await check(
     'anonymous_operations',
     'Reject unauthenticated operations access',
-    async () => denied(
-      await request('/api/operations')
+    async (attackId) => denied(
+      await request(attackId, '/api/operations')
     )
   );
 
   await check(
     'invalid_operations_token',
     'Reject invalid operations authorization',
-    async () => denied(
-      await request('/api/operations', {
+    async (attackId) => denied(
+      await request(attackId, '/api/operations', {
         headers: { Authorization: 'Bearer invalid-token' }
       })
     )
