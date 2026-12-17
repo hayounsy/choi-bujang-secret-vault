@@ -129,7 +129,7 @@ export async function getDeviceStatus() {
 export async function signedFetch(
   method,
   path,
-  body = null
+  body = null, transport = fetch
 ) {
   const session = await getSession();
 
@@ -175,7 +175,7 @@ export async function signedFetch(
     encoder.encode(payload)
   );
 
-  return fetch(path, {
+  return transport(path, {
     method,
     cache: 'no-store',
     headers: {

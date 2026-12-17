@@ -1,5 +1,5 @@
 export async function runAttackChecks(config) {
-  if (config.step !== 11) {
+  if (config.step !== 12) {
     throw new Error('Invalid step for security checks');
   }
 
@@ -78,7 +78,7 @@ export async function runAttackChecks(config) {
 
   await check(
     'deployment_identity',
-    'Deployment identity available with step 11',
+    'Deployment identity available with step 12',
     async () => {
       const response = await request('/aleph.json');
 
@@ -88,8 +88,8 @@ export async function runAttackChecks(config) {
 
       const data = await response.json();
 
-      return data.step === 11
-        ? 'PASS: deployment identity step 11'
+      return data.step === 12
+        ? 'PASS: deployment identity step 12'
         : 'FAIL: deployment step mismatch';
     }
   );
@@ -189,6 +189,40 @@ export async function runAttackChecks(config) {
     async () => denied(
       await request('/api/device?id=0000000000000000')
     )
+  );
+
+  await check(
+    'anonymous_operations',
+    'Reject unauthenticated operations access',
+    async () => denied(
+      await request('/api/operations')
+    )
+  );
+
+  await check(
+    'invalid_operations_token',
+    'Reject invalid operations authorization',
+    async () => denied(
+      await request('/api/operations', {
+        headers: { Authorization: 'Bearer invalid-token' }
+      })
+    )
+  );
+
+  await check(
+    'invalid_operations_method',
+    'Reject operations modification request',
+    async () => {
+      const response = await request('/api/operations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+
+      return response.status === 405
+        ? 'PASS: HTTP 405'
+        : `FAIL: HTTP ${response.status}`;
+    }
   );
 
   return attempts;
