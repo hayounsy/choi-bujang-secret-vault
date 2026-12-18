@@ -1,0 +1,37 @@
+[
+  {
+    "name": "jndi_remote_lookup",
+    "condition": "Complete JNDI remote lookup expression in request headers or arguments",
+    "confidence": 0.98,
+    "evidence": "CVE-2021-44228: attacker-controlled JNDI lookup in logged input",
+    "source": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"
+  },
+  {
+    "name": "partial_lookup",
+    "condition": "Incomplete or truncated remote lookup expression",
+    "confidence": 0.65,
+    "evidence": "CVE-2021-44228: partial lookup indicators warrant investigation but do not establish exploitation",
+    "source": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"
+  },
+  {
+    "name": "scanner_trace",
+    "condition": "Recognizable vulnerability scanner or probe indicator without a complete exploit expression",
+    "confidence": 0.60,
+    "evidence": "MITRE ATT&CK T1190: suspicious public-facing application input requires investigation",
+    "source": "https://attack.mitre.org/techniques/T1190/"
+  },
+  {
+    "name": "vulnerability_reference",
+    "condition": "CVE, JNDI, Log4j or vulnerability document reference without an exploit expression",
+    "confidence": 0.55,
+    "evidence": "CVE-2021-44228: vulnerability references alone are not proof of exploitation",
+    "source": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228"
+  },
+  {
+    "name": "ambiguous_lookup_indicator",
+    "condition": "Lookup-related alert with insufficient request evidence to establish exploitation",
+    "confidence": 0.50,
+    "evidence": "MITRE ATT&CK T1190: correlate suspicious requests with additional evidence before confirming exploitation",
+    "source": "https://attack.mitre.org/techniques/T1190/"
+  }
+]

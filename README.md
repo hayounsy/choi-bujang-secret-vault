@@ -1102,3 +1102,48 @@ Git에 커밋하지 않는다.
 - 공식 심판 판정은 제출 후 확인한다.
 - 기존 자료 및 감사 기록을 초기화하지 않았다.
 
+
+## 보너스 xdr-03: 알려진 취약점 악용 탐지
+
+### 구현 기능
+- CVE-2021-44228 및 MITRE ATT&CK T1190 기반 탐지.
+- Wazuh 형식 시험 경보 읽기 및 비밀값 마스킹.
+- 독립 실행 가능한 decide(alert) 모듈.
+- 확신도 기준 block, alert, record 분류.
+- 차단 후보의 15분 임시 거부 규칙과 근거 경보 기록.
+- 기존 ZTNA 판정기 앞단의 로컬 검사 연결.
+
+### 심판 실행 호환성
+- decide.mjs 외부 import 없음.
+- decide.mjs 파일 읽기 및 쓰기 없음.
+- decide.mjs 네트워크 요청 없음.
+- 경보 ID나 출발지 주소 기반 정답 지정 없음.
+- 반환 형식: action, confidence, reason.
+- 확신도와 행동의 일관성 유지.
+- 기존 판정기 및 원본 경보 변경 없음.
+
+### 재현 방법
+
+    npm install
+    node xdr/known-cve/read-alerts.mjs
+    node xdr/known-cve/respond.mjs
+    npm run xdr:run -- known-cve
+
+### 공개 시험 경보 결과
+- 전체: 24건.
+- block: 8건.
+- alert: 8건.
+- record: 8건.
+- 정상 이벤트 오차단: 0건.
+- 반복 실행 결과 일치 확인.
+
+### 검증 범위
+- 공개 시험 경보를 이용한 로컬 검증 결과이다.
+- 공식 심판의 비공개 경보 결과는 미확인이다.
+- 실제 운영 엔진의 IP 차단은 미확인이다.
+- 실행 로그와 임시 차단 규칙은 제출 커밋에서 제외한다.
+
+### 출처
+- https://nvd.nist.gov/vuln/detail/CVE-2021-44228
+- https://attack.mitre.org/techniques/T1190/
+
