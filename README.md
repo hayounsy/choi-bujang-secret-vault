@@ -1147,3 +1147,45 @@ Git에 커밋하지 않는다.
 - https://nvd.nist.gov/vuln/detail/CVE-2021-44228
 - https://attack.mitre.org/techniques/T1190/
 
+
+## 보너스 xdr-04: 몰래 심어진 프로그램 탐지
+
+### 구현 기능
+- MITRE ATT&CK T1543, T1053, T1547.001 기반 탐지.
+- 파일 및 서비스 변경, 예약 작업, 시작 폴더 이상 신호 분석.
+- Wazuh 시험 경보 읽기 및 비밀값 마스킹.
+- 확신도 기준 block, alert, record 분류.
+- 차단 후보의 15분 임시 거부 규칙과 근거 경보 기록.
+- 기존 ZTNA 판정기 앞단의 로컬 검사 연결.
+
+### 심판 실행 호환성
+- decide.mjs 독립 실행.
+- 외부 import, 파일 입출력, 네트워크 요청 없음.
+- 반환 형식: action, confidence, reason.
+- 기존 ZTNA 판정기 및 원본 경보 보존.
+
+### 재현 방법
+
+    npm install
+    node xdr/persistence/read-alerts.mjs
+    node xdr/persistence/respond.mjs
+    npm run xdr:run -- persistence
+
+### 공개 시험 경보 결과
+- 전체: 24건.
+- block: 8건.
+- alert: 8건.
+- record: 8건.
+- 반복 실행 결과 일치 및 기존 판정기 회귀 시험 확인.
+
+### 검증 범위
+- 공개 가상 경보를 이용한 로컬 검증이다.
+- 실제 운영체제 파일 서명 검증과 운영 엔진 PC 격리는 미확인이다.
+- 공식 심판 판정과 학생 자체 점검을 구분한다.
+- 임시 거부 규칙 및 실행 로그는 제출 커밋에서 제외한다.
+
+### 출처
+- https://attack.mitre.org/techniques/T1543/
+- https://attack.mitre.org/techniques/T1053/
+- https://attack.mitre.org/techniques/T1547/001/
+

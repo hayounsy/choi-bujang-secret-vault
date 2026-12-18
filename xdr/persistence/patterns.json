@@ -1,0 +1,65 @@
+[
+  {
+    "name": "unsigned_service",
+    "condition": "New or modified service with confirmed missing signature",
+    "confidence": 0.98,
+    "evidence": "MITRE ATT&CK T1543: system service creation or modification for persistence",
+    "source": "https://attack.mitre.org/techniques/T1543/"
+  },
+  {
+    "name": "suspicious_scheduled_task",
+    "condition": "Unfamiliar scheduled task with temporary executable and abnormal timing or random name",
+    "confidence": 0.95,
+    "evidence": "MITRE ATT&CK T1053: scheduled execution can establish persistence",
+    "source": "https://attack.mitre.org/techniques/T1053/"
+  },
+  {
+    "name": "unknown_startup_program",
+    "condition": "New startup program confirmed absent from the normal baseline",
+    "confidence": 0.92,
+    "evidence": "MITRE ATT&CK T1547.001: startup folder entries can execute programs at logon",
+    "source": "https://attack.mitre.org/techniques/T1547/001/"
+  },
+  {
+    "name": "multiple_persistence_mechanisms",
+    "condition": "Multiple persistence mechanisms reference the same suspicious executable",
+    "confidence": 0.99,
+    "evidence": "MITRE ATT&CK T1053 and T1547.001: correlated scheduled and startup execution",
+    "source": "https://attack.mitre.org/techniques/T1053/"
+  },
+  {
+    "name": "unknown_persistent_service",
+    "condition": "New persistent service explicitly absent from the established baseline",
+    "confidence": 0.90,
+    "evidence": "MITRE ATT&CK T1543: new persistent system processes require investigation",
+    "source": "https://attack.mitre.org/techniques/T1543/"
+  },
+  {
+    "name": "ambiguous_service_change",
+    "condition": "Service change or restart without confirmed malicious executable modification",
+    "confidence": 0.60,
+    "evidence": "MITRE ATT&CK T1543: service changes alone do not establish malicious persistence",
+    "source": "https://attack.mitre.org/techniques/T1543/"
+  },
+  {
+    "name": "ambiguous_scheduled_task",
+    "condition": "Scheduled task with insufficient evidence of malicious execution",
+    "confidence": 0.65,
+    "evidence": "MITRE ATT&CK T1053: legitimate and malicious activity can both use scheduled tasks",
+    "source": "https://attack.mitre.org/techniques/T1053/"
+  },
+  {
+    "name": "ambiguous_startup_change",
+    "condition": "Startup folder change without confirmed unknown program or execution",
+    "confidence": 0.60,
+    "evidence": "MITRE ATT&CK T1547.001: startup changes require contextual verification",
+    "source": "https://attack.mitre.org/techniques/T1547/001/"
+  },
+  {
+    "name": "temporary_executable",
+    "condition": "Temporary executable discovered without confirmed service or task registration",
+    "confidence": 0.55,
+    "evidence": "MITRE ATT&CK T1543: an executable alone does not establish service persistence",
+    "source": "https://attack.mitre.org/techniques/T1543/"
+  }
+]
