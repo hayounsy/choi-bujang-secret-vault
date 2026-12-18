@@ -1,0 +1,191 @@
+{
+  "schema": "aleph.xdr.result.v1",
+  "moduleKey": "exfiltration",
+  "decisions": [
+    {
+      "alertId": "ex-01",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "large_unknown_destination"
+    },
+    {
+      "alertId": "ex-02",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "large_unknown_destination"
+    },
+    {
+      "alertId": "ex-03",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "repeated_large_transfer"
+    },
+    {
+      "alertId": "ex-04",
+      "action": "block",
+      "confidence": 0.97,
+      "reason": "unusual_protocol_transfer"
+    },
+    {
+      "alertId": "ex-05",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "large_unknown_destination"
+    },
+    {
+      "alertId": "ex-06",
+      "action": "block",
+      "confidence": 0.96,
+      "reason": "repeated_large_transfer"
+    },
+    {
+      "alertId": "ex-07",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "large_unknown_destination"
+    },
+    {
+      "alertId": "ex-08",
+      "action": "block",
+      "confidence": 0.99,
+      "reason": "bulk_external_copy"
+    },
+    {
+      "alertId": "ex-09",
+      "action": "block",
+      "confidence": 0.98,
+      "reason": "suspicious_command_channel"
+    },
+    {
+      "alertId": "ex-10",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "large_unknown_destination"
+    },
+    {
+      "alertId": "ex-11",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "ambiguous_destination"
+    },
+    {
+      "alertId": "ex-12",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "ambiguous_volume"
+    },
+    {
+      "alertId": "ex-13",
+      "action": "alert",
+      "confidence": 0.55,
+      "reason": "ambiguous_archive"
+    },
+    {
+      "alertId": "ex-14",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "ambiguous_destination"
+    },
+    {
+      "alertId": "ex-15",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "ambiguous_volume"
+    },
+    {
+      "alertId": "ex-16",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "ambiguous_volume"
+    },
+    {
+      "alertId": "ex-17",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "ambiguous_volume"
+    },
+    {
+      "alertId": "ex-18",
+      "action": "alert",
+      "confidence": 0.55,
+      "reason": "failed_transfer"
+    },
+    {
+      "alertId": "ex-19",
+      "action": "alert",
+      "confidence": 0.7,
+      "reason": "ambiguous_channel"
+    },
+    {
+      "alertId": "ex-20",
+      "action": "alert",
+      "confidence": 0.6,
+      "reason": "ambiguous_destination"
+    },
+    {
+      "alertId": "ex-21",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-22",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-23",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-24",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-25",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-26",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-27",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-28",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-29",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    },
+    {
+      "alertId": "ex-30",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "no_matching_pattern"
+    }
+  ],
+  "counts": {
+    "block": 10,
+    "alert": 10,
+    "record": 10
+  }
+}

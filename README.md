@@ -1232,3 +1232,49 @@ Git에 커밋하지 않는다.
 - https://attack.mitre.org/techniques/T1078/
 - https://attack.mitre.org/techniques/T1098/007/
 
+
+## 보너스 xdr-06: 자료 빼돌리기 탐지
+
+### 구현 기능
+- MITRE ATT&CK T1041 및 T1048 기반 데이터 유출 탐지.
+- 처음 보는 목적지에 대한 대용량 전송 탐지.
+- 비정상 포트 및 반복적인 대용량 전송 분석.
+- 숫자형 문자열 전송량, 파일 수, 반복 횟수 처리.
+- 목적지별 15분 임시 접근 거부 규칙.
+- 만료 시각 및 근거 경보 번호 기록.
+- 정상 목적지 오차단 방지.
+
+### 심판 실행 호환성
+- decide.mjs 독립 실행.
+- 외부 import, 파일 입출력, 네트워크 요청 없음.
+- action, confidence, reason 반환 형식 준수.
+- 경보 ID 기반 정답 지정 없음.
+- 기존 판정기 및 원본 경보 보존.
+
+### 재현 방법
+
+    npm install
+    node xdr/exfiltration/read-alerts.mjs
+    node xdr/exfiltration/respond.mjs
+    npm run xdr:run -- exfiltration
+
+### 공개 시험 경보 결과
+- 전체: 30건.
+- block: 10건.
+- alert: 10건.
+- record: 10건.
+- 임시 목적지 거부 규칙: 8개.
+- 정상 오차단: 0건.
+- 반복 실행 결과 일치.
+
+### 검증 범위
+- 공개 시험 경보를 이용한 로컬 검증이다.
+- 대용량 기준 및 확신도는 학생 자체 정책이다.
+- 실제 운영 엔진의 네트워크 차단은 미확인이다.
+- 공식 심판 판정과 자체 검증을 구분한다.
+- 임시 거부 규칙 및 로그는 제출 커밋에서 제외한다.
+
+### 출처
+- https://attack.mitre.org/techniques/T1041/
+- https://attack.mitre.org/techniques/T1048/
+

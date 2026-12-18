@@ -1,0 +1,72 @@
+[
+  {
+    "name": "large_unknown_destination",
+    "condition": "Large outbound transfer to an unfamiliar destination",
+    "confidence": 0.95,
+    "evidence": "MITRE ATT&CK T1048: suspicious transfers to alternative network destinations",
+    "source": "https://attack.mitre.org/techniques/T1048/"
+  },
+  {
+    "name": "repeated_large_transfer",
+    "condition": "Large outbound transfer repeated at least five times",
+    "confidence": 0.96,
+    "evidence": "MITRE ATT&CK T1048: unusual repeated outbound data transfers require investigation",
+    "source": "https://attack.mitre.org/techniques/T1048/"
+  },
+  {
+    "name": "suspicious_command_channel",
+    "condition": "Large data transfer over a command and control channel",
+    "confidence": 0.98,
+    "evidence": "MITRE ATT&CK T1041: data exfiltration through an existing command channel",
+    "source": "https://attack.mitre.org/techniques/T1041/"
+  },
+  {
+    "name": "unusual_protocol_transfer",
+    "condition": "Large outbound transfer over an unusual port or protocol",
+    "confidence": 0.97,
+    "evidence": "MITRE ATT&CK T1048: exfiltration over alternative communication protocols",
+    "source": "https://attack.mitre.org/techniques/T1048/"
+  },
+  {
+    "name": "bulk_external_copy",
+    "condition": "Large-scale repository or file collection copied to an external destination",
+    "confidence": 0.99,
+    "evidence": "MITRE ATT&CK T1048: external transfer of collected data",
+    "source": "https://attack.mitre.org/techniques/T1048/"
+  },
+  {
+    "name": "ambiguous_destination",
+    "condition": "Unfamiliar destination without sufficient evidence of large-scale exfiltration",
+    "confidence": 0.60,
+    "evidence": "MITRE ATT&CK T1048: destination anomalies require contextual verification",
+    "source": "https://attack.mitre.org/techniques/T1048/"
+  },
+  {
+    "name": "ambiguous_volume",
+    "condition": "Unusual transfer volume or file count without corroborating attack indicators",
+    "confidence": 0.65,
+    "evidence": "MITRE ATT&CK T1048: unusual transfer volume alone is insufficient to confirm exfiltration",
+    "source": "https://attack.mitre.org/techniques/T1048/"
+  },
+  {
+    "name": "ambiguous_archive",
+    "condition": "Archive creation or partial transfer without confirmed malicious exfiltration",
+    "confidence": 0.55,
+    "evidence": "MITRE ATT&CK T1048: data preparation alone does not establish completed exfiltration",
+    "source": "https://attack.mitre.org/techniques/T1048/"
+  },
+  {
+    "name": "ambiguous_channel",
+    "condition": "Limited or unconfirmed command channel transfer",
+    "confidence": 0.70,
+    "evidence": "MITRE ATT&CK T1041: suspicious command channel traffic warrants further investigation",
+    "source": "https://attack.mitre.org/techniques/T1041/"
+  },
+  {
+    "name": "failed_transfer",
+    "condition": "Failed outbound transfer to an unfamiliar destination",
+    "confidence": 0.55,
+    "evidence": "MITRE ATT&CK T1048: failed transfers do not establish successful exfiltration",
+    "source": "https://attack.mitre.org/techniques/T1048/"
+  }
+]
