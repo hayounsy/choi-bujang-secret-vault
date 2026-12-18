@@ -1,0 +1,58 @@
+[
+  {
+    "name": "suspicious_admin_group_addition",
+    "condition": "Administrative group addition associated with remote, unusual or bulk account changes",
+    "confidence": 0.95,
+    "evidence": "MITRE ATT&CK T1098.007: adding accounts to privileged groups can maintain elevated access",
+    "source": "https://attack.mitre.org/techniques/T1098/007/"
+  },
+  {
+    "name": "immediate_privileged_execution",
+    "condition": "Newly elevated account immediately executes a privileged command",
+    "confidence": 0.98,
+    "evidence": "MITRE ATT&CK T1068 and T1078: elevated access may enable restricted operations",
+    "source": "https://attack.mitre.org/techniques/T1068/"
+  },
+  {
+    "name": "anomalous_privileged_use",
+    "condition": "Privileged execution or session elevation combined with unusual time or unfamiliar source",
+    "confidence": 0.92,
+    "evidence": "MITRE ATT&CK T1078: abnormal valid account activity may indicate credential abuse",
+    "source": "https://attack.mitre.org/techniques/T1078/"
+  },
+  {
+    "name": "cross_account_privilege_use",
+    "condition": "Administrative command executed using another account's privileges",
+    "confidence": 0.98,
+    "evidence": "MITRE ATT&CK T1078: abuse of valid accounts can grant unauthorized elevated access",
+    "source": "https://attack.mitre.org/techniques/T1078/"
+  },
+  {
+    "name": "rapid_admin_reassignment",
+    "condition": "Rapid restoration of administrative privileges after removal",
+    "confidence": 0.95,
+    "evidence": "MITRE ATT&CK T1098.007: unauthorized group membership changes may preserve privileged access",
+    "source": "https://attack.mitre.org/techniques/T1098/007/"
+  },
+  {
+    "name": "ambiguous_group_change",
+    "condition": "Group creation or modification without confirmed privileged membership abuse",
+    "confidence": 0.55,
+    "evidence": "MITRE ATT&CK T1098.007: group changes require authorization and context checks",
+    "source": "https://attack.mitre.org/techniques/T1098/007/"
+  },
+  {
+    "name": "ambiguous_admin_command",
+    "condition": "Isolated or failed administrative command without sufficient corroborating evidence",
+    "confidence": 0.60,
+    "evidence": "MITRE ATT&CK T1078: administrative activity alone does not prove account compromise",
+    "source": "https://attack.mitre.org/techniques/T1078/"
+  },
+  {
+    "name": "ambiguous_privilege_change",
+    "condition": "Incomplete, cancelled or unconfirmed privilege elevation or account change",
+    "confidence": 0.65,
+    "evidence": "MITRE ATT&CK T1068: elevation indicators require evidence of actual exploitation",
+    "source": "https://attack.mitre.org/techniques/T1068/"
+  }
+]

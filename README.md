@@ -1189,3 +1189,46 @@ Git에 커밋하지 않는다.
 - https://attack.mitre.org/techniques/T1053/
 - https://attack.mitre.org/techniques/T1547/001/
 
+
+## 보너스 xdr-05: 권한 가로채기 탐지
+
+### 구현 기능
+- MITRE ATT&CK T1068, T1078, T1098.007 기반 권한 상승 신호 분석.
+- 관리자 그룹 변경 및 비정상 관리자 명령 탐지.
+- 정상 계정과 의심 권한 사용 구분.
+- 숫자 및 숫자형 문자열 반복 횟수 처리.
+- 계정과 출발지 주소 조합에 따른 15분 임시 접근 거부.
+- 만료 시각, 근거 경보 번호 및 알림 기록.
+
+### 심판 호환성
+- decide.mjs 독립 실행.
+- 외부 import, 네트워크 요청, 파일 입출력 없음.
+- action, confidence, reason 반환 형식 준수.
+- 기존 ZTNA 판정기 및 원본 경보 보존.
+
+### 재현 방법
+
+    npm install
+    node xdr/privilege/read-alerts.mjs
+    node xdr/privilege/respond.mjs
+    npm run xdr:run -- privilege
+
+### 공개 시험 경보 결과
+- 전체: 26건.
+- block: 9건.
+- alert: 8건.
+- record: 9건.
+- 임시 거부 규칙: 8개.
+- 정상 오차단: 0건.
+
+### 검증 범위
+- 공개 시험 경보와 로컬 접근 거부 연결을 검증했다.
+- 실제 운영 엔진의 인증 토큰 및 세션 회수 여부는 미확인이다.
+- 공식 심판 판정과 자체 시험을 구분한다.
+- 임시 거부 규칙 및 로그는 제출 커밋에서 제외한다.
+
+### 출처
+- https://attack.mitre.org/techniques/T1068/
+- https://attack.mitre.org/techniques/T1078/
+- https://attack.mitre.org/techniques/T1098/007/
+
