@@ -710,8 +710,109 @@ export function createStudentView() {
       return root;
     },
     renderVulnerabilities() { return '학생 구현 대기: 정확한 설치 버전·OSV 출처·조회 시각·부분 결과·조회 실패를 구분하세요.'; },
-    renderAiConnection() { return '학생 구현 대기: 모델 응답 점검과 실제 사건 설명을 구분하고 AI 오류·취소·수동 복구를 안내하세요.'; },
-    renderExplanation() { return '학생 구현 대기: 선택한 사건의 근거·규칙·현재 상태와 AI 설명을 연결하세요. 제안은 자동 실행하지 않습니다.'; },
+    renderAiConnection({ status, mode, data, error, checkedAt }) {
+      const root = document.createElement('section');
+      const add = text => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        root.appendChild(p);
+      };
+
+      const groups = [
+        [['ON_AI_PROVISIONING_PENDING'], '권한 준비 중: 담당자에게 앱 권한을 확인하세요.'],
+        [['ON_AI_LOGIN_REQUIRED', 'ON_AI_LOGIN_EXPIRED', 'ON_AI_LOGIN_REJECTED', 'WB_CLCO_AUTH_REQUIRED'], '인증 확인 필요: 계정 연결을 다시 확인하세요.'],
+        [['WB_CLCO_ACCESS_BLOCKED', 'ON_AI_AUTHORIZATION_CHANGED'], '접근 제한 또는 권한 변경: 담당자에게 확인하세요.'],
+        [['WB_CLCO_COHORT_BUDGET_EXHAUSTED', 'WB_CLCO_LIMIT_REACHED'], '사용량 또는 이용 한도 도달: 담당자에게 확인하세요.'],
+        [['WB_CLCO_SESSION_CLOSED'], '현재 AI 이용 시간이 아닙니다.'],
+        [['WB_CLCO_RATE_LIMITED'], '요청 제한: 잠시 뒤 다시 점검하세요.'],
+        [['ON_AI_LOGIN_TIMEOUT', 'WB_CLCO_TIMEOUT', 'REQUEST_TIMEOUT', 'ENGINE_TIMEOUT', 'TIMEOUT'], '시간 초과: 잠시 뒤 다시 점검하세요.'],
+        [['ON_AI_LOGIN_UNAVAILABLE'], '네트워크 연결을 확인하세요.'],
+        [['WB_CLCO_CANCELLED', 'CANCELLED', 'REQUEST_CANCELLED'], '취소됨: 이전 결과는 현재 결과가 아닙니다.'],
+        [['MODEL_NOT_CONFIGURED', 'ON_AI_MODEL_LIST_EMPTY'], '사용 가능한 모델 없음: 담당자에게 확인하세요.'],
+        [['SUBJECT_SCOPE_UNVERIFIED', 'ON_AI_INVALID_INPUT', 'ON_AI_INVALID_OUTPUT', 'AI_REQUEST_UNVERIFIED'], 'AI 응답 확인 불가: 담당자에게 확인하세요.']
+      ];
+
+      if (mode === 'demo') add('예제 자료');
+      if (mode === 'disconnected') add('연결 없음');
+      if (mode === 'unknown') add('확인 불가');
+
+      if (status === 'idle') {
+        add('AI 연결 점검 전');
+      } else if (status === 'loading') {
+        add('AI 연결 점검 중');
+      } else if (status === 'error') {
+        const group = groups.find(([codes]) => codes.includes(error?.code));
+        const secret = /Bearer\s+\S+|eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_secret_|sk-[\w-]{10,}|(?:api[_ -]?key|token|password|secret)\s*[:=]/i;
+        const message = group && typeof error.message === 'string' && !secret.test(error.message)
+          ? error.message : 'AI 연결 확인 불가';
+
+        add('AI 연결 점검 실패');
+        add('오류 코드: ' + (group ? error.code : 'AI_REQUEST_UNVERIFIED'));
+        add('오류 메시지: ' + message);
+        add(group?.[1] ?? '담당자에게 확인하세요.');
+        add('다시 점검은 사용자가 AI 연결 점검 버튼을 직접 누르세요.');
+      } else if (status === 'ok' && data?.transportChecked === true) {
+        if (data.audienceAuthorization === 'test') {
+          add('시험 연결 점검(test)');
+        } else if (data.audienceAuthorization === 'verified') {
+          add('앱 권한 확인 후 점검(verified)');
+        } else {
+          add('앱 이용 권한 확인 불가');
+          return root;
+        }
+
+        add('모델 수: ' + (Number.isInteger(data.modelCount) ? data.modelCount : '확인 불가'));
+        add('확인 시각: ' + (checkedAt ?? '확인 불가'));
+        add('AI 연결과 모델 목록만 점검했습니다.');
+        add('사건 설명은 아직 실행하지 않았습니다.');
+      } else {
+        add('AI 연결 확인 불가');
+      }
+
+      return root;
+    },
+
+    renderExplanation({ event, explanation, checkedAt }) {
+      const root = document.createElement('section');
+      const add = text => {
+        const p = document.createElement('p');
+        p.textContent = text;
+        root.appendChild(p);
+      };
+
+      const secret = /Bearer\s+\S+|eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_secret_|sk-[\w-]{10,}|(?:api[_ -]?key|token|password|secret)\s*[:=]/i;
+
+      if (explanation?.status === 'ok' &&
+          typeof event?.id === 'string' &&
+          typeof explanation.data?.summary === 'string' &&
+          !secret.test(event.id) &&
+          !secret.test(explanation.data.summary)) {
+        root.setAttribute('data-student-explanation-event', event.id);
+        add('사건 ID: ' + event.id);
+        add('사건 설명: ' + explanation.data.summary);
+        add('확인 시각: ' + (checkedAt ?? '확인 불가'));
+      } else if (explanation?.status === 'error') {
+        const error = explanation.error;
+        const safeCode = /^(ON_AI_(LOGIN_REQUIRED|LOGIN_EXPIRED|LOGIN_REJECTED|LOGIN_TIMEOUT|LOGIN_UNAVAILABLE|PROVISIONING_PENDING|AUTHORIZATION_CHANGED|MODEL_LIST_EMPTY|INVALID_INPUT|INVALID_OUTPUT)|WB_CLCO_(AUTH_REQUIRED|ACCESS_BLOCKED|COHORT_BUDGET_EXHAUSTED|RATE_LIMITED|LIMIT_REACHED|SESSION_CLOSED|TIMEOUT|CANCELLED)|REQUEST_TIMEOUT|ENGINE_TIMEOUT|TIMEOUT|CANCELLED|REQUEST_CANCELLED|MODEL_NOT_CONFIGURED|SUBJECT_SCOPE_UNVERIFIED|AI_REQUEST_UNVERIFIED)$/;
+
+        const valid = safeCode.test(error?.code ?? '');
+        add('사건 설명 실패');
+        add('오류 코드: ' + (valid ? error.code : 'AI_REQUEST_UNVERIFIED'));
+        add('오류 메시지: ' + (
+          valid && typeof error.message === 'string' && !secret.test(error.message)
+            ? error.message : 'AI 응답 확인 불가'
+        ));
+        add('기존 보안 기록은 그대로 유지됩니다.');
+      } else if (explanation?.status === 'loading') {
+        add('사건 설명 요청 중');
+      } else {
+        add(explanation?.status === 'ok'
+          ? '사건 설명 확인 불가'
+          : '사건 설명은 아직 실행하지 않았습니다.');
+      }
+
+      return root;
+    },
     renderAction() { return '학생 구현 대기: 현재 사건·조치·실제 대상·사람 확인·ACK와 원천 효과·unknown을 구분하세요.'; },
   };
 }
