@@ -1296,3 +1296,11 @@ AI 사건 설명, 보안 조치 상태 및 OSV 조회 결과를 표시하는 학
 [학생 실행 설명서 및 Mermaid 시스템 구성도](on-client/docs/STUDENT_RUNBOOK.md)
 
 실제 운영 AI 호출, 원천 보안 조치 효과 및 OSV 조회는 미확인입니다.
+
+## saver 최종 릴리스
+
+- 시작 틀 버전: 0.2.22
+- 릴리스 상태: 검증 중
+- [학생 실행 설명서](on-client/docs/STUDENT_RUNBOOK.md)
+- [최종 재현 및 릴리스 기록](on-client/docs/STUDENT_RELEASE.md)
+- 실제 AI 호출과 보안 조치 집행 효과는 미확인이다.
