@@ -1278,3 +1278,21 @@ Git에 커밋하지 않는다.
 - https://attack.mitre.org/techniques/T1041/
 - https://attack.mitre.org/techniques/T1048/
 
+
+
+## saver 보안 Agent - 학생 실행 설명서
+
+saver는 사용자 인증 상태, 업무 앱 접근 판정, XDR 경보,
+AI 사건 설명, 보안 조치 상태 및 OSV 조회 결과를 표시하는 학습용 보안 Agent입니다.
+
+- 지원 환경: Windows PowerShell, Node.js 22~24
+- 실제 확인 버전: Node.js 24.19.0
+- 제공 시작 틀: 0.2.22
+- 앱 위치: on-client/
+- 기본 실행 주소: http://127.0.0.1:5189/
+- 외부 npm 의존성: 없음
+- 학생 구현: on-client/student/extension.mjs
+
+[학생 실행 설명서 및 Mermaid 시스템 구성도](on-client/docs/STUDENT_RUNBOOK.md)
+
+실제 운영 AI 호출, 원천 보안 조치 효과 및 OSV 조회는 미확인입니다.
