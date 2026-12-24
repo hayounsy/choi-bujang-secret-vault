@@ -942,6 +942,140 @@ export function createStudentView() {
 
       return root;
     },
-    renderAction() { return '학생 구현 대기: 현재 사건·조치·실제 대상·사람 확인·ACK와 원천 효과·unknown을 구분하세요.'; },
+    renderAction({
+      status, event, actionId, target, receipt,
+      observation, message, confirmationExpiresAt, error
+    }) {
+      const root = document.createElement('section');
+
+      function add(text) {
+        const p = document.createElement('p');
+        p.textContent = text;
+        root.appendChild(p);
+      }
+
+      function safe(value) {
+        return typeof value === 'string' &&
+          value.trim().length > 0 &&
+          !/Bearer\s+\S+|eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_secret_|sk-[\w-]{10,}|-----BEGIN.*PRIVATE KEY-----|(?:api[_ -]?key|token|password|secret)\s*[:=]/i.test(value);
+      }
+
+      function field(name, value) {
+        if (safe(value) || Number.isSafeInteger(value)) {
+          add(name + ': ' + value);
+        }
+      }
+
+      if (status === 'idle') {
+        add('아직 미실행(idle)');
+        if (safe(message) && message.includes('취소')) {
+          add(message);
+        }
+        return root;
+      }
+
+      if ((receipt?.eventId != null && receipt.eventId !== event?.id) ||
+          (receipt?.actionId != null && receipt.actionId !== actionId)) {
+        add('결과 불명(unknown): 현재 사건 또는 조치와 요청 기록이 일치하지 않습니다.');
+        add('연동 시스템 결과만 재조회하세요.');
+        return root;
+      }
+
+      if (safe(event?.id)) {
+        root.setAttribute('data-student-action-event', event.id);
+      }
+
+      if (safe(receipt?.requestId)) {
+        root.setAttribute(
+          'data-student-action-request',
+          receipt.requestId
+        );
+      }
+
+      const states = {
+        loading: '조치 준비 또는 결과 조회 중(loading) · 미확인',
+        prepared: '준비됨·미실행(prepared)',
+        executing: '서버에 전달 중(executing) · 결과 미확인',
+        pending: '서버 접수·처리 중(pending) · ACK는 실제 효과가 아닙니다.',
+        denied: '거절(denied)',
+        failed: '실패(failed)',
+        unknown: '결과 불명(unknown) · 효과 없음으로 판단 금지',
+        expired: '확인 기한 지남(expired)',
+        error: '요청이 처리되지 않았습니다(error)'
+      };
+
+      const confirmed =
+        status === 'succeeded' &&
+        observation?.effectApplied === true &&
+        safe(event?.id);
+
+      const effectiveStatus = confirmed
+        ? 'succeeded'
+        : Object.hasOwn(states, status) ? status : 'unknown';
+
+      add(confirmed
+        ? '효과 확인(succeeded)'
+        : states[effectiveStatus]);
+
+      field('사건 ID', event?.id);
+
+      if (Array.isArray(event?.evidence)) {
+        for (const item of event.evidence) {
+          field('근거 ID', item?.id);
+        }
+      }
+
+      field('조치 ID(actionId)', actionId);
+      field('실제 대상 ID', target?.id);
+      field('대상 generation', target?.generation);
+      field('requestId', receipt?.requestId);
+      field('receiptId', receipt?.receiptId);
+      field('version', receipt?.version);
+
+      if (effectiveStatus === 'prepared') {
+        add('확인 기한: ' +
+          (safe(confirmationExpiresAt)
+            ? confirmationExpiresAt : '확인 불가'));
+        add('사람이 대상과 조치를 직접 확인해야 합니다.');
+        add('집행 여부는 제공 화면의 확인 버튼에서 결정하세요.');
+      }
+
+      if (confirmed) {
+        add('effectApplied: true');
+        add('관측 시각(observedAt): ' +
+          (safe(observation.observedAt)
+            ? observation.observedAt : '확인 불가'));
+
+        if (!safe(receipt?.receiptId)) {
+          add('receiptId: 확인 불가');
+        }
+      }
+
+      if (effectiveStatus === 'unknown') {
+        add('실제 효과는 확인되지 않았습니다.');
+        add('연동 시스템 결과만 재조회하세요.');
+      }
+
+      if (effectiveStatus === 'expired') {
+        add('확인 기한이 만료되었습니다. 다시 준비하세요.');
+      }
+
+      if (effectiveStatus === 'denied' ||
+          effectiveStatus === 'failed') {
+        add(safe(message) ? message : '서버 결과 원인 확인 불가');
+      }
+
+      if (effectiveStatus === 'error') {
+        if (/^[A-Z][A-Z0-9_]{1,79}$/.test(error?.code ?? '')) {
+          field('오류 코드', error.code);
+        }
+
+        add(safe(error?.message)
+          ? error.message
+          : '요청 처리 원인 확인 불가');
+      }
+
+      return root;
+    },
   };
 }
